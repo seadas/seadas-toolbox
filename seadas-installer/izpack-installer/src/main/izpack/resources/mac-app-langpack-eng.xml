@@ -12,10 +12,6 @@
     <str id="HTMLLicencePanel.headline" txt="License"/>
     <str id="HTMLLicencePanel.info" txt="Please read the SeaDAS license:"/>
     <str id="UserInputPanel.headline" txt="Location"/>
-    <str id="InstallPanel.headline" txt="Ready to Install"/>
-    <str id="InstallPanel.info" txt="Click Install to install SeaDAS."/>
-    <str id="InstallPanel.install" txt="Install"/>
-    <str id="InstallPanel.finished" txt="Ready. Click Next to copy SeaDAS."/>
     <str id="ProcessPanel.headline" txt="Installing SeaDAS"/>
     <str id="ProcessPanel.heading" txt="Installing SeaDAS"/>
     <str id="SimpleFinishPanel.headline" txt="Done"/>

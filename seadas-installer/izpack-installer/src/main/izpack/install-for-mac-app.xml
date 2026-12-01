@@ -5,11 +5,13 @@
     Unlike install-for-mac.xml, this installer carries no SeaDAS files. It runs inside
     "Install SeaDAS.app" on the .dmg, which also holds the signed SeaDAS.app built by
     mac-installer-files/build-mac-app.sh, and passes its location in SEADAS_APP_SOURCE.
-    The user picks /Applications or ~/Applications, and install-seadas-app.sh copies
-    SeaDAS.app there, asking for an administrator password only when the folder needs it.
+    The user picks /Applications or ~/Applications, and install-seadas-app.sh (also in
+    "Install SeaDAS.app", path in SEADAS_INSTALL_SCRIPT) copies SeaDAS.app there, asking for
+    an administrator password only when the folder needs it.
 
-    The installer's own few files (the script) go to a cache folder, not next to SeaDAS:
-    SeaDAS.app must not change after it is signed.
+    There is no InstallPanel: the installer itself unpacks nothing, so the page after the
+    location page is the copy, with its output. (An InstallPanel that only unpacked the
+    script finished at once and looked like a step that did nothing.)
 -->
 <izpack:installation version="5.0"
                      xmlns:izpack="http://izpack.org/schema/installation"
@@ -59,7 +61,7 @@
     <variables>
         <!-- Shown on the welcome and last pages. -->
         <variable name="SEADAS_VERSION" value="12.0.0"/>
-        <!-- Where the installer puts its script; never where SeaDAS goes. -->
+        <!-- Not used (nothing is unpacked); set so IzPack never asks for or defaults it. -->
         <variable name="INSTALL_PATH" value="$USER_HOME/Library/Caches/SeaDAS-installer"/>
         <variable name="InstallerFrame.logfilePath" value="Default"/>
         <!-- Set on the location page. -->
@@ -78,16 +80,14 @@
         <panel classname="HTMLInfoPanel" id="welcome"/>
         <panel classname="HTMLLicencePanel" id="licence"/>
         <panel classname="UserInputPanel" id="appLocation"/>
-        <panel classname="InstallPanel" id="install"/>
         <panel classname="ProcessPanel" id="installApp"/>
         <panel classname="SimpleFinishPanel" id="finish"/>
     </panels>
 
     <packs>
+        <!-- IzPack needs a pack; it is empty, since install-seadas-app.sh does the install. -->
         <pack name="SeaDAS" required="yes" preselected="yes">
             <description>SeaDAS.app</description>
-            <file src="packs/files/macosx-app/install-seadas-app.sh" targetdir="$INSTALL_PATH" override="true"/>
-            <executable targetfile="$INSTALL_PATH/install-seadas-app.sh" stage="never" keep="true"/>
         </pack>
     </packs>
 </izpack:installation>

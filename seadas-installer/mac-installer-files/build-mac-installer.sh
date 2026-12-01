@@ -16,6 +16,8 @@
 #   Install SeaDAS.app/Contents/Resources/start-installer.sh  runs the installer jar on the
 #                                                           Java of the SeaDAS.app below
 #   Install SeaDAS.app/Contents/Resources/seadas-installer.jar
+#   Install SeaDAS.app/Contents/Resources/install-seadas-app.sh  copies SeaDAS.app; run by the
+#                                                           installer's ProcessPanel
 #   Install SeaDAS.app/Contents/Helpers/SeaDAS.app          the app that gets installed
 #
 # Then sign, make the .dmg and notarize, on a Mac:
@@ -109,7 +111,9 @@ fi
 
 cp "$JAR" "$inst/Contents/Resources/seadas-installer.jar" || exit 1
 cp "$here/installer/start-installer.sh" "$inst/Contents/Resources/" || exit 1
-chmod 755 "$inst/Contents/Resources/start-installer.sh"
+cp "$here/../izpack-installer/src/main/izpack/packs/files/macosx-app/install-seadas-app.sh" \
+    "$inst/Contents/Resources/" || exit 1
+chmod 755 "$inst/Contents/Resources/start-installer.sh" "$inst/Contents/Resources/install-seadas-app.sh"
 cp "$APP/Contents/Resources/SeaDAS.icns" "$inst/Contents/Resources/SeaDAS.icns" || die "no SeaDAS.icns in $APP"
 sed "s|@VERSION@|$VERSION|g" "$here/installer/Info.plist.in" > "$inst/Contents/Info.plist"
 printf 'APPL????' > "$inst/Contents/PkgInfo"
