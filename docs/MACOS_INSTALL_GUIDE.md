@@ -47,6 +47,8 @@ Install the new version the same way; you don't need to uninstall first. Quit Se
 - **An older install in the SeaDAS folder in your home folder** (~/SeaDAS, used by SeaDAS 12.0.0 and earlier): if you tick the option to remove it, the installer removes its program files only. Your OCSSW folder (~/SeaDAS/ocssw) and any of your own files there are kept, and the new SeaDAS uses the same OCSSW.
 - **Your settings and preferences** in ~/.seadas are kept. The installer clears only its module cache (~/.seadas/var/cache), so the new version starts cleanly.
 
+To keep several versions, move or rename SeaDAS.app after installing, for example to `SeaDAS 12.1.app`; the next install leaves it alone. All versions share the settings in ~/.seadas.
+
 ## Install the processing tools (OCSSW)
 
 SeaDAS opens and displays data without OCSSW. To process data (for example with l2gen), install OCSSW from within SeaDAS: choose **SeaDAS-Toolbox > Install/Update SeaDAS Processors**, pick the missions you need, and click **Run**.
