@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Copies SeaDAS.app to the folder picked on the location page (install-for-mac-app.xml). -->
+<!-- Copies SeaDAS.app to the folder picked on the location page (install-for-mac-app.xml).
+     The script is in "Install SeaDAS.app" (Contents/Resources), and start-installer.sh passes
+     its path in SEADAS_INSTALL_SCRIPT; the installer unpacks nothing itself. -->
 <izpack:processing version="5.0"
                    xmlns:izpack="http://izpack.org/schema/processing"
                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -8,7 +10,8 @@
     <job name="Installing SeaDAS">
         <!-- onError="fail": a failed copy stops the install. IzPack's default ("ask") offers
              "Continue anyway?", which went on to the last page although nothing was installed. -->
-        <executefile name="$INSTALL_PATH/install-seadas-app.sh" workingDir="$INSTALL_PATH" onError="fail">
+        <executefile name="/bin/bash" onError="fail">
+            <arg>${ENV[SEADAS_INSTALL_SCRIPT]}</arg>
             <arg>$appFolder</arg>
             <arg>$removeOldInstall</arg>
         </executefile>

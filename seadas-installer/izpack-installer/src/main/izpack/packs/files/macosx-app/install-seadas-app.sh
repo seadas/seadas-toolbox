@@ -1,7 +1,8 @@
 #!/bin/bash
 #
 # Installs SeaDAS.app for the macOS installer (install-for-mac-app.xml).
-# The installer's ProcessPanel runs it after the user picked where SeaDAS goes:
+# It is in "Install SeaDAS.app" (Contents/Resources), and the installer's ProcessPanel runs
+# it after the user picked where SeaDAS goes:
 #
 #   install-seadas-app.sh <folder> <remove-old-install>
 #
@@ -93,7 +94,7 @@ if pgrep -f "$DIR/$APP_NAME/Contents/" >/dev/null 2>&1; then
 fi
 
 # 2. Copy the app, as administrator if the folder needs it.
-say "Copying SeaDAS to $DIR ..."
+say "Copying SeaDAS to $DIR (this can take a minute) ..."
 # The folder must be writable, and an app already there must be the user's to replace
 # (one installed as administrator belongs to root).
 writable=false

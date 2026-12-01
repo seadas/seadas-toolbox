@@ -8,18 +8,16 @@
     <panel id="appLocation">
         <field type="title" txt="Where should SeaDAS be installed?" bold="true" size="1.4"/>
         <field type="space"/>
-        <!-- install-seadas-app.sh turns "system" into /Applications and "user" into ~/Applications. -->
+        <!-- install-seadas-app.sh turns "system" into /Applications and "user" into ~/Applications.
+             IzPack fills in $USER_HOME, so the label shows the real folder, e.g. /Users/jane. -->
         <field type="radio" variable="appFolder">
             <spec>
-                <choice txt="For all users of this Mac, in Applications (may ask for an administrator password)"
+                <choice txt="For all users of this Mac (/Applications/SeaDAS.app; may ask for an administrator password)"
                         value="system" set="true"/>
-                <choice txt="Only for me, in the Applications folder of my home folder (no administrator password needed)"
+                <choice txt="Only for me ($USER_HOME/Applications/SeaDAS.app; no administrator password needed)"
                         value="user"/>
             </spec>
         </field>
-        <field type="space"/>
-        <field type="staticText" align="left"
-               txt="Data processing (OCSSW) stays in SeaDAS in your home folder, as before."/>
         <field type="space"/>
         <field type="divider" align="top" conditionid="oldFolderInstall"/>
         <field type="staticText" align="left" conditionid="oldFolderInstall"
@@ -28,6 +26,8 @@
             <spec txt="Remove the older SeaDAS program files from it. OCSSW and your own files there are kept."
                   true="true" false="false" set="true"/>
         </field>
+        <field type="space"/>
+        <field type="staticText" align="left" txt="Click Next to install SeaDAS."/>
     </panel>
 
 </izpack:userinput>
