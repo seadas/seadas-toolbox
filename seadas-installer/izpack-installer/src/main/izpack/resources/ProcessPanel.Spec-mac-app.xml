@@ -6,13 +6,16 @@
                    xsi:schemaLocation="http://izpack.org/schema/processing http://izpack.org/schema/5.0/izpack-processing-5.0.xsd">
 
     <job name="Installing SeaDAS">
-        <executefile name="$INSTALL_PATH/install-seadas-app.sh" workingDir="$INSTALL_PATH">
+        <!-- onError="fail": a failed copy stops the install. IzPack's default ("ask") offers
+             "Continue anyway?", which went on to the last page although nothing was installed. -->
+        <executefile name="$INSTALL_PATH/install-seadas-app.sh" workingDir="$INSTALL_PATH" onError="fail">
             <arg>$appFolder</arg>
             <arg>$removeOldInstall</arg>
         </executefile>
     </job>
 
-    <!-- On failure the message says what to do; the installer is then quit and run again. -->
+    <!-- On failure the script's message says what to do; Next stays locked, so the installer
+         is quit and run again. -->
     <onFail previous="false" next="false"/>
     <onSuccess previous="false" next="true"/>
 </izpack:processing>

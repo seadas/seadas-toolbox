@@ -170,5 +170,9 @@ if [ -d "$HOME/.seadas/var/cache" ]; then
     rm -rf "$HOME/.seadas/var/cache" && say "Cleared the SeaDAS module cache (~/.seadas/var/cache)"
 fi
 
-say "SeaDAS is installed. Open it from $DIR or Launchpad."
+say "SeaDAS is installed in $DIR. Open it from Launchpad or Spotlight."
+# 6. Show the new SeaDAS.app in Finder, so it's clear which Applications folder it's in.
+if [ "$(uname -s)" = Darwin ] && [ -z "${SEADAS_NO_REVEAL:-}" ]; then
+    open -R "$APP" >/dev/null 2>&1 || true
+fi
 exit 0
