@@ -111,8 +111,14 @@ fi
 
 cp "$JAR" "$inst/Contents/Resources/seadas-installer.jar" || exit 1
 cp "$here/installer/start-installer.sh" "$inst/Contents/Resources/" || exit 1
-cp "$here/../izpack-installer/src/main/izpack/packs/files/macosx-app/install-seadas-app.sh" \
-    "$inst/Contents/Resources/" || exit 1
+# The install script: from the repo, or from installer/ in a Mac kit built on Linux.
+script=
+for s in "$here/../izpack-installer/src/main/izpack/packs/files/macosx-app/install-seadas-app.sh" \
+         "$here/installer/install-seadas-app.sh"; do
+    if [ -f "$s" ]; then script=$s; break; fi
+done
+[ -n "$script" ] || die "no install-seadas-app.sh (izpack-installer/src/main/izpack/packs/files/macosx-app)"
+cp "$script" "$inst/Contents/Resources/" || exit 1
 chmod 755 "$inst/Contents/Resources/start-installer.sh" "$inst/Contents/Resources/install-seadas-app.sh"
 cp "$APP/Contents/Resources/SeaDAS.icns" "$inst/Contents/Resources/SeaDAS.icns" || die "no SeaDAS.icns in $APP"
 sed "s|@VERSION@|$VERSION|g" "$here/installer/Info.plist.in" > "$inst/Contents/Info.plist"
