@@ -142,6 +142,11 @@ else
 fi
 LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 [ -x "$LSREGISTER" ] && "$LSREGISTER" -f "$APP" >/dev/null 2>&1
+# Ask Spotlight to index the app now; otherwise it can take minutes to show up in Spotlight
+# and the Apps view. Best effort: the install doesn't depend on it.
+if command -v mdimport >/dev/null 2>&1; then
+    mdimport "$APP" >/dev/null 2>&1 || true
+fi
 
 # 4. The old folder install in ~/SeaDAS. Only its program files are removed; ocssw and
 #    anything else stay. It is recognized by its launcher app and settings.
@@ -171,7 +176,7 @@ if [ -d "$HOME/.seadas/var/cache" ]; then
     rm -rf "$HOME/.seadas/var/cache" && say "Cleared the SeaDAS module cache (~/.seadas/var/cache)"
 fi
 
-say "SeaDAS is installed in $DIR. Open it from Launchpad or Spotlight."
+say "SeaDAS is installed in $DIR. To open it, search for SeaDAS in Spotlight, or open $APP."
 # 6. Show the new SeaDAS.app in Finder, so it's clear which Applications folder it's in.
 if [ "$(uname -s)" = Darwin ] && [ -z "${SEADAS_NO_REVEAL:-}" ]; then
     open -R "$APP" >/dev/null 2>&1 || true
