@@ -21,7 +21,13 @@
          the bundled JRE.  The variable name is case-sensitive;
       5. JDKPathPanel.maxVersion is dropped, so any Java 21 or newer passes,
          and resources/nojre-langpack-eng.xml replaces IzPack's panel text,
-         which assumed a maximum version and pointed at java.sun.com.
+         which assumed a maximum version and pointed at java.sun.com;
+      6. a page after the JDK page warns when the chosen JDK is a Java 21 older
+         than 21.0.13.1, which has the Base64 flaw CVE-2026-114938, like the
+         Windows no-JRE installer's Select Java page.  jdkVersion is read from
+         the JDK's release file (JAVA_VERSION="21.0.8"); the user can go on with
+         Next or pick another JDK with Previous.  SeaDAS's conf files turn off
+         the affected feature (-XX:-UseBASE64Intrinsics) either way.
 -->
 <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
 
@@ -42,6 +48,8 @@
         <xsl:copy-of select="."/>
         <xsl:text>&#10;        </xsl:text>
         <panel classname="JDKPathPanel" id="jdkpath"/>
+        <xsl:text>&#10;        </xsl:text>
+        <panel classname="HTMLInfoPanel" id="javaSecurity" condition="unpatchedJava21"/>
     </xsl:template>
 
     <!-- 3. offer the running JVM's home (checkonce: never overwrite the path
@@ -50,6 +58,42 @@
         <variable name="jdkPath" value="${{JAVA_HOME}}" checkonce="true"/>
         <xsl:text>&#10;        </xsl:text>
         <variable name="jdkhome" value="${{jdkPath}}"/>
+        <xsl:text>&#10;        </xsl:text>
+        <!-- 6. version of the chosen JDK: JAVA_VERSION="21.0.8" gives 21.0.8 -->
+        <variable name="jdkVersion" file="${{jdkPath}}/release" type="options" key="JAVA_VERSION"
+                  ignorefailure="true">
+            <filters>
+                <regex regexp="[^0-9]*([0-9][0-9.]*).*" select="\1"/>
+            </filters>
+        </variable>
+    </xsl:template>
+
+    <!-- 6. a Java 21 older than 21.0.13.1 (other major versions aren't checked) -->
+    <xsl:template match="conditions">
+        <xsl:copy>
+            <xsl:apply-templates select="@* | node()"/>
+            <condition type="compareversions" id="jdkIsJava21OrNewer">
+                <arg1>${jdkVersion}</arg1>
+                <arg2>21</arg2>
+                <operator>geq</operator>
+            </condition>
+            <condition type="compareversions" id="jdkIsBeforeJava22">
+                <arg1>${jdkVersion}</arg1>
+                <arg2>22</arg2>
+                <operator>lt</operator>
+            </condition>
+            <condition type="compareversions" id="jdkIsBeforeJava21Fix">
+                <arg1>${jdkVersion}</arg1>
+                <arg2>21.0.13.1</arg2>
+                <operator>lt</operator>
+            </condition>
+            <condition type="and" id="unpatchedJava21">
+                <condition type="ref" refid="jdkIsJava21OrNewer"/>
+                <condition type="ref" refid="jdkIsBeforeJava22"/>
+                <condition type="ref" refid="jdkIsBeforeJava21Fix"/>
+            </condition>
+            <xsl:text>&#10;    </xsl:text>
+        </xsl:copy>
     </xsl:template>
 
     <!-- 5. no upper Java version limit, and panel text that does not expect one -->
@@ -59,6 +103,7 @@
         <xsl:copy>
             <xsl:apply-templates select="@* | node()"/>
             <res id="CustomLangPack.xml_eng" src="resources/nojre-langpack-eng.xml"/>
+            <res id="HTMLInfoPanel.javaSecurity" src="about/java-security-warning.html"/>
             <xsl:text>&#10;    </xsl:text>
         </xsl:copy>
     </xsl:template>
