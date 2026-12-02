@@ -22,8 +22,11 @@ import java.util.logging.Logger;
  */
 public final class MacOcsswVersionCheck {
 
-    /** Minimum macOS of the current OCSSW Mac release (V2026.5). Update with OCSSW. */
-    static final int CURRENT_OCSSW_MIN_MACOS = 26;
+    /**
+     * Minimum macOS of the current OCSSW Mac release (V2026.7, built for macOS 11; V2026.5 needed
+     * macOS 26). Update with OCSSW.
+     */
+    static final int CURRENT_OCSSW_MIN_MACOS = 11;
 
     /** Linked by every OCSSW program; its minimum macOS stands for the whole installation. */
     private static final String PROBE_LIBRARY = "lib" + File.separator + "libgenutils.dylib";

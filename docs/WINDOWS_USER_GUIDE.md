@@ -118,7 +118,7 @@ To set up the container by hand instead, see the start script `C:\Program Files\
 The container starts empty; you install OCSSW into the OCSSW Docker Dir from SeaDAS. Installed missions stay there when the container or SeaDAS is updated.
 
 1. Open **SeaDAS-Toolbox > Install/Update SeaDAS Processors...**.
-2. Keep the suggested OCSSW tag (V2026.5 for SeaDAS 12.1.0) and tick the missions you need. Missions already installed are shown as such.
+2. Keep the suggested OCSSW tag (V2026.7 for SeaDAS 12.1.0) and tick the missions you need. Missions already installed are shown as such.
 3. Click **Run** and leave SeaDAS open until it says the installation is done.
 
 Sizes measured on a V2026.5 install:
