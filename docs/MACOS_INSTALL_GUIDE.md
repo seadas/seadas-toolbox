@@ -9,7 +9,7 @@ SeaDAS for macOS comes as a disk image (.dmg) that installs SeaDAS.app in your A
 | Item | Requirement |
 | --- | --- |
 | Mac | Apple silicon (M1 or later). Intel Macs aren't supported. |
-| macOS | 12 Monterey or later to view data. OCSSW is built for macOS 26 Tahoe; older versions may work. |
+| macOS | 12 Monterey or later. |
 | Disk space | About 1 GB for the download and 1.2 GB for SeaDAS. OCSSW (processing tools) needs more, depending on the missions you install. |
 | Administrator password | Only to install for all users in /Applications. Installing only for yourself needs none. |
 | Python 3 and `requests` | Only for OCSSW. SeaDAS offers to install them when you install OCSSW. |
@@ -53,7 +53,7 @@ To keep several versions, move or rename SeaDAS.app after installing, for exampl
 
 SeaDAS opens and displays data without OCSSW. To process data (for example with l2gen), install OCSSW from within SeaDAS: choose **SeaDAS-Toolbox > Install/Update SeaDAS Processors**, pick the missions you need, and click **Run**.
 
-The current OCSSW is built for **macOS 26 Tahoe**. On an older macOS, SeaDAS warns you once before installing OCSSW or running a processor, and you can choose **Continue Anyway**. The processors often still work. If they fail, update macOS, or run OCSSW in Docker: install Docker Desktop, then choose **SeaDAS-Toolbox > SeaDAS Processor Location** and select Docker. OCSSW in Docker runs more slowly on a Mac.
+The current OCSSW (V2026.7) runs on macOS 11 and later. An older OCSSW you installed may need a newer macOS: for example, V2026.5 was built for macOS 26 Tahoe. If your macOS is older than an installed OCSSW was built for, SeaDAS warns you once before running a processor, and you can choose **Continue Anyway**. If the processors fail, install the current OCSSW, update macOS, or run OCSSW in Docker: install Docker Desktop, then choose **SeaDAS-Toolbox > SeaDAS Processor Location** and select Docker. OCSSW in Docker runs more slowly on a Mac.
 
 OCSSW needs Python 3 with the `requests` library. A new Mac doesn't have them, so the first time you choose Install/Update SeaDAS Processors, SeaDAS checks and offers to install what's missing:
 
