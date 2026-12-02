@@ -16,6 +16,6 @@
     <str id="ProcessPanel.heading" txt="Installing SeaDAS"/>
     <str id="SimpleFinishPanel.headline" txt="Done"/>
     <str id="FinishPanel.headline" txt="Done"/>
-    <str id="FinishPanel.success" txt="SeaDAS is installed. Open it from Launchpad or Spotlight. With “Only for me”, it is in the Applications folder of your home folder."/>
+    <str id="FinishPanel.success" txt="SeaDAS has been installed. To open it, search for SeaDAS in Spotlight, or open SeaDAS.app in Applications (“For all users”) or in the Applications folder of your home folder (“Only for me”). It can take a few minutes to show up in Spotlight; until then, open it from Finder."/>
     <str id="FinishPanel.fail" txt="SeaDAS was not installed. Details are in ~/Library/Logs/SeaDAS/install.log."/>
 </izpack:langpack>
