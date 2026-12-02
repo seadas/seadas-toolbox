@@ -2,7 +2,7 @@
 
 Last updated: November 25, 2026 (SeaDAS 12.1.0)
 
-SeaDAS for macOS comes as a disk image (.dmg) that installs SeaDAS.app in your Applications folder. The installer is signed by NASA and notarized by Apple, so macOS opens it without security workarounds. SeaDAS includes its own Java, so you don't need to install anything else to view data. The processing tools (OCSSW) are built for macOS 26 and need a few more components; see [Install the processing tools (OCSSW)](#install-the-processing-tools-ocssw).
+SeaDAS for macOS comes as a disk image (.dmg) that installs SeaDAS.app in your Applications folder. The installer is signed by NASA and notarized by Apple, so macOS opens it without security workarounds. SeaDAS includes its own Java, so you don't need to install anything else to view data. The processing tools (OCSSW) need a few more components; see [Install the processing tools (OCSSW)](#install-the-processing-tools-ocssw).
 
 ## Requirements
 
@@ -100,6 +100,22 @@ The processors download ancillary data (such as the attitude and ephemeris files
    ```
 
 When you change your Earthdata password, change it in this file too.
+
+## Use your own Java (optional)
+
+SeaDAS.app includes its own Java (21.0.13.1), so most users never need this. To run SeaDAS on another Java 21 or later instead, for example a JDK you keep up to date yourself:
+
+1. Quit SeaDAS.
+2. Find the Java folder: in Terminal, `/usr/libexec/java_home -V` lists the installed Javas. Use the folder that contains `bin/java`, for example `/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home`.
+3. Create the file `~/.seadas/etc/seadas.conf` (and the `etc` folder, if it isn't there) with this line, using your folder:
+
+   ```
+   jdkhome="/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home"
+   ```
+
+4. Start SeaDAS. **SeaDAS-Toolbox > Software & System Info** shows the Java it runs on.
+
+Use Java 21.0.13.1 or later: older Java 21 releases have a security flaw (CVE-2026-114938). To go back to the Java in SeaDAS.app, delete the line.
 
 ## Uninstall SeaDAS
 
