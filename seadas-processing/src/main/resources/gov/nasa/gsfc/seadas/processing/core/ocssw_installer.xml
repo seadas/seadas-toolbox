@@ -18,7 +18,7 @@
         <option type="string">
             <name>--tag</name>
             <value></value>
-            <default>V2026.5</default>
+            <default>V2026.7</default>
             <usedAs>source</usedAs>
             <description>valid ocssw tags</description>
             <validValues>
