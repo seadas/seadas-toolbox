@@ -24,7 +24,7 @@
                txt="An older SeaDAS is installed in the SeaDAS folder in your home folder."/>
         <field type="check" variable="removeOldInstall" conditionid="oldFolderInstall">
             <spec txt="Remove the older SeaDAS program files from it. OCSSW and your own files there are kept."
-                  true="true" false="false" set="true"/>
+                  true="true" false="false" set="false"/>
         </field>
         <field type="space"/>
         <field type="staticText" align="left" txt="Click Next to install SeaDAS."/>
