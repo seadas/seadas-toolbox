@@ -20,8 +20,19 @@ if [ ! -x "$java" ] || [ ! -f "$contents/Resources/install-seadas-app.sh" ]; the
     exit 1
 fi
 
+# The install script writes the installed SeaDAS.app's path to SEADAS_REVEAL_FILE; it's shown
+# in Finder once the installer has quit, not while its last pages are still open.
+reveal=$(mktemp "${TMPDIR:-/tmp}/seadas-reveal.XXXXXX" 2>/dev/null) || reveal=
 SEADAS_APP_SOURCE="$app"
 SEADAS_INSTALL_SCRIPT="$contents/Resources/install-seadas-app.sh"
-export SEADAS_APP_SOURCE SEADAS_INSTALL_SCRIPT
-exec "$java" -Xdock:name="Install SeaDAS" -Xdock:icon="$contents/Resources/SeaDAS.icns" \
+SEADAS_REVEAL_FILE="$reveal"
+export SEADAS_APP_SOURCE SEADAS_INSTALL_SCRIPT SEADAS_REVEAL_FILE
+"$java" -Xdock:name="Install SeaDAS" -Xdock:icon="$contents/Resources/SeaDAS.icns" \
     -jar "$contents/Resources/seadas-installer.jar" "$@" >> "$log" 2>&1
+status=$?
+if [ -n "$reveal" ]; then
+    installed=$(cat "$reveal" 2>/dev/null)
+    rm -f "$reveal"
+    [ -n "$installed" ] && [ -d "$installed" ] && open -R "$installed" >/dev/null 2>&1
+fi
+exit $status

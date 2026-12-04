@@ -177,8 +177,9 @@ if [ -d "$HOME/.seadas/var/cache" ]; then
 fi
 
 say "SeaDAS is installed in $DIR. To open it, search for SeaDAS in Spotlight, or open $APP."
-# 6. Show the new SeaDAS.app in Finder, so it's clear which Applications folder it's in.
-if [ "$(uname -s)" = Darwin ] && [ -z "${SEADAS_NO_REVEAL:-}" ]; then
-    open -R "$APP" >/dev/null 2>&1 || true
+# 6. Tell start-installer.sh where SeaDAS.app is: it shows it in Finder after the installer
+#    window closes, so Finder doesn't cover the installer before Done is clicked.
+if [ -n "${SEADAS_REVEAL_FILE:-}" ]; then
+    printf '%s\n' "$APP" > "$SEADAS_REVEAL_FILE" 2>/dev/null || true
 fi
 exit 0
