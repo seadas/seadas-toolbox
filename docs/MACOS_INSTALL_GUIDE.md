@@ -139,6 +139,7 @@ Folders starting with a dot are hidden in Finder: press Command-Shift-. (period)
 | “No administrator password was given, so SeaDAS wasn't installed” | The password prompt was cancelled. Run Install SeaDAS again and enter an administrator password, or choose **Only for me**. |
 | “SeaDAS is running from … Quit SeaDAS and run the installer again” | Quit SeaDAS (SeaDAS menu > Quit SeaDAS), then run Install SeaDAS again. |
 | macOS asks to allow Install SeaDAS to update or delete other apps (App Management) | Click **Allow**, or allow it in System Settings > Privacy & Security > App Management. It's needed to replace an older SeaDAS.app. [To be confirmed in testing.] |
+| macOS asks whether SeaDAS may access files in your Downloads (or Desktop, Documents) folder | Click **Allow**. macOS asks once per folder, the first time SeaDAS opens a file there. If you clicked Don't Allow, turn SeaDAS on in System Settings > Privacy & Security > Files & Folders. |
 | SeaDAS doesn't appear in Launchpad | Open it from ~/Applications or /Applications in Finder. |
 | SeaDAS warns that the processors were built for a newer macOS | Choose **Continue Anyway**; the processors often still work. If one fails, update macOS, or run OCSSW in Docker (see [Install the processing tools (OCSSW)](#install-the-processing-tools-ocssw)). |
 | A processor fails with `Library not loaded: /opt/homebrew/opt/...` (for example `libgfortran.5.dylib` or `libssl.3.dylib`) | Install the Homebrew packages: `brew install gcc openssl@3 zstd` (see [Other components](#other-components)). |
