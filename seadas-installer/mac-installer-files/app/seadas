@@ -41,8 +41,11 @@ while [ $# -gt 0 ] ; do
 done
 
 # A user's own settings, for example a different jdkhome or default_options.
-if [ -f "${userdir}/etc/$APPNAME.conf" ] ; then
-    . "${userdir}/etc/$APPNAME.conf"
+userconf="${userdir}/etc/$APPNAME.conf"
+if [ -f "$userconf" ] ; then
+    . "$userconf"
+else
+    userconf="$userconf (not found)"
 fi
 
 # jdkhome may be relative to the app folder (the bundled runtime is ../runtime/Contents/Home).
@@ -61,6 +64,9 @@ launchlog="$logdir/seadas_launch.log"
     echo "jdkhome=${jdkhome}"
     echo "apphome=${apphome}"
     echo "userdir=${userdir}"
+    echo "conf=$apphome/etc/$APPNAME.conf"
+    echo "user conf=${userconf}"
+    echo "default_options=${default_options}"
     echo "uname -m : `uname -m`"
     echo "uname -r : `uname -r`"
     echo "uname -s : `uname -s`"
