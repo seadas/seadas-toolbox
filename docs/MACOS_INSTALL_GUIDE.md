@@ -1,6 +1,6 @@
 # Installing SeaDAS on macOS
 
-Last updated: November 25, 2026 (SeaDAS 13.0.0)
+Last updated: November 25, 2026 (SeaDAS 12.1.0)
 
 SeaDAS for macOS comes as a disk image (.dmg) that installs SeaDAS.app in your Applications folder. The installer is signed by NASA and notarized by Apple, so macOS opens it without security workarounds. SeaDAS includes its own Java, so you don't need to install anything else to view data. The processing tools (OCSSW) need a few more components; see [Install the processing tools (OCSSW)](#install-the-processing-tools-ocssw).
 

@@ -19,7 +19,7 @@
                      xsi:schemaLocation="http://izpack.org/schema/installation http://izpack.org/schema/5.0/izpack-installation-5.0.xsd">
     <info>
         <appname>SeaDAS</appname>
-        <appversion>12.0.0</appversion>
+        <appversion>12.1.0</appversion>
         <url>https://seadas.gsfc.nasa.gov</url>
         <authors>
             <author name="NASA Ocean Biology Processing Group" email=""/>
@@ -59,7 +59,7 @@
 
     <variables>
         <!-- Shown on the welcome and last pages. -->
-        <variable name="SEADAS_VERSION" value="12.0.0"/>
+        <variable name="SEADAS_VERSION" value="12.1.0"/>
         <!-- Not used (nothing is unpacked); set so IzPack never asks for or defaults it. -->
         <variable name="INSTALL_PATH" value="$USER_HOME/Library/Caches/SeaDAS-installer"/>
         <variable name="InstallerFrame.logfilePath" value="Default"/>
