@@ -1,6 +1,6 @@
 # Installing SeaDAS on macOS
 
-Last updated: November 25, 2026 (SeaDAS 12.1.0)
+Last updated: December 8, 2026 (SeaDAS 12.1.0)
 
 SeaDAS for macOS comes as a disk image (.dmg) that installs SeaDAS.app in your Applications folder. The installer is signed by NASA and notarized by Apple, so macOS opens it without security workarounds. SeaDAS includes its own Java, so you don't need to install anything else to view data. The processing tools (OCSSW) need a few more components; see [Install the processing tools (OCSSW)](#install-the-processing-tools-ocssw).
 
@@ -116,6 +116,25 @@ SeaDAS.app includes its own Java (21.0.13.1), so most users never need this. To 
 4. Start SeaDAS. **SeaDAS-Toolbox > Software & System Info** shows the Java it runs on.
 
 Use Java 21.0.13.1 or later: older Java 21 releases have a security flaw (CVE-2026-114938). To go back to the Java in SeaDAS.app, delete the line.
+
+## Change SeaDAS's memory or other settings (optional)
+
+SeaDAS.app can use up to 12 GB of memory. Its own settings file, `SeaDAS.app/Contents/app/etc/seadas.conf`, is read-only: SeaDAS.app is signed, and changing a file inside it would break the signature. Put your changes in `~/.seadas/etc/seadas.conf` instead, the same file as in [Use your own Java](#use-your-own-java-optional). SeaDAS reads it after its own settings file, and a line in it replaces the line of the same name.
+
+To change the memory limit:
+
+1. Quit SeaDAS.
+2. In Terminal, copy the `default_options` line into your settings file (use `~/Applications/SeaDAS.app` if you installed SeaDAS only for yourself):
+
+   ```
+   mkdir -p ~/.seadas/etc
+   grep '^default_options' /Applications/SeaDAS.app/Contents/app/etc/seadas.conf >> ~/.seadas/etc/seadas.conf
+   ```
+
+3. Open `~/.seadas/etc/seadas.conf` in a text editor (for example `open -e ~/.seadas/etc/seadas.conf`) and change only `-J-Xmx12G` in that line, for example to `-J-Xmx24G`. Keep the rest of the line: it replaces the whole original line, not just the part you changed.
+4. Start SeaDAS. **SeaDAS-Toolbox > Software & System Info** shows the memory limit.
+
+After you install a new SeaDAS version, delete the `default_options` line and copy it again, so you get the new version's settings.
 
 ## Uninstall SeaDAS
 
