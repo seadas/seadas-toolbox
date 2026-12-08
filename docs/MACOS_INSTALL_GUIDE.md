@@ -1,15 +1,15 @@
 # Installing SeaDAS on macOS
 
-Last updated: November 25, 2026 (SeaDAS 13.0.0)
+Last updated: November 25, 2026 (SeaDAS 12.1.0)
 
-SeaDAS for macOS comes as a disk image (.dmg) that installs SeaDAS.app in your Applications folder. The installer is signed by NASA and notarized by Apple, so macOS opens it without security workarounds. SeaDAS includes its own Java, so you don't need to install anything else to view data. The processing tools (OCSSW) are built for macOS 26 and need a few more components; see [Install the processing tools (OCSSW)](#install-the-processing-tools-ocssw).
+SeaDAS for macOS comes as a disk image (.dmg) that installs SeaDAS.app in your Applications folder. The installer is signed by NASA and notarized by Apple, so macOS opens it without security workarounds. SeaDAS includes its own Java, so you don't need to install anything else to view data. The processing tools (OCSSW) need a few more components; see [Install the processing tools (OCSSW)](#install-the-processing-tools-ocssw).
 
 ## Requirements
 
 | Item | Requirement |
 | --- | --- |
 | Mac | Apple silicon (M1 or later). Intel Macs aren't supported. |
-| macOS | 12 Monterey or later to view data. OCSSW is built for macOS 26 Tahoe; older versions may work. |
+| macOS | 12 Monterey or later. |
 | Disk space | About 1 GB for the download and 1.2 GB for SeaDAS. OCSSW (processing tools) needs more, depending on the missions you install. |
 | Administrator password | Only to install for all users in /Applications. Installing only for yourself needs none. |
 | Python 3 and `requests` | Only for OCSSW. SeaDAS offers to install them when you install OCSSW. |
@@ -47,11 +47,13 @@ Install the new version the same way; you don't need to uninstall first. Quit Se
 - **An older install in the SeaDAS folder in your home folder** (~/SeaDAS, used by SeaDAS 12.0.0 and earlier): if you tick the option to remove it, the installer removes its program files only. Your OCSSW folder (~/SeaDAS/ocssw) and any of your own files there are kept, and the new SeaDAS uses the same OCSSW.
 - **Your settings and preferences** in ~/.seadas are kept. The installer clears only its module cache (~/.seadas/var/cache), so the new version starts cleanly.
 
+To keep several versions, move or rename SeaDAS.app after installing, for example to `SeaDAS 12.1.app`; the next install leaves it alone. All versions share the settings in ~/.seadas.
+
 ## Install the processing tools (OCSSW)
 
 SeaDAS opens and displays data without OCSSW. To process data (for example with l2gen), install OCSSW from within SeaDAS: choose **SeaDAS-Toolbox > Install/Update SeaDAS Processors**, pick the missions you need, and click **Run**.
 
-The current OCSSW is built for **macOS 26 Tahoe**. On an older macOS, SeaDAS warns you once before installing OCSSW or running a processor, and you can choose **Continue Anyway**. The processors often still work. If they fail, update macOS, or run OCSSW in Docker: install Docker Desktop, then choose **SeaDAS-Toolbox > SeaDAS Processor Location** and select Docker. OCSSW in Docker runs more slowly on a Mac.
+The current OCSSW (V2026.7) runs on macOS 11 and later. An older OCSSW you installed may need a newer macOS: for example, V2026.5 was built for macOS 26 Tahoe. If your macOS is older than an installed OCSSW was built for, SeaDAS warns you once before running a processor, and you can choose **Continue Anyway**. If the processors fail, install the current OCSSW, update macOS, or run OCSSW in Docker: install Docker Desktop, then choose **SeaDAS-Toolbox > SeaDAS Processor Location** and select Docker. OCSSW in Docker runs more slowly on a Mac.
 
 OCSSW needs Python 3 with the `requests` library. A new Mac doesn't have them, so the first time you choose Install/Update SeaDAS Processors, SeaDAS checks and offers to install what's missing:
 
@@ -99,6 +101,22 @@ The processors download ancillary data (such as the attitude and ephemeris files
 
 When you change your Earthdata password, change it in this file too.
 
+## Use your own Java (optional)
+
+SeaDAS.app includes its own Java (21.0.13.1), so most users never need this. To run SeaDAS on another Java 21 or later instead, for example a JDK you keep up to date yourself:
+
+1. Quit SeaDAS.
+2. Find the Java folder: in Terminal, `/usr/libexec/java_home -V` lists the installed Javas. Use the folder that contains `bin/java`, for example `/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home`.
+3. Create the file `~/.seadas/etc/seadas.conf` (and the `etc` folder, if it isn't there) with this line, using your folder:
+
+   ```
+   jdkhome="/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home"
+   ```
+
+4. Start SeaDAS. **SeaDAS-Toolbox > Software & System Info** shows the Java it runs on.
+
+Use Java 21.0.13.1 or later: older Java 21 releases have a security flaw (CVE-2026-114938). To go back to the Java in SeaDAS.app, delete the line.
+
 ## Uninstall SeaDAS
 
 Quit SeaDAS, then drag **SeaDAS.app** from /Applications or ~/Applications to the Trash. Removing it from /Applications may ask for an administrator password.
@@ -121,6 +139,7 @@ Folders starting with a dot are hidden in Finder: press Command-Shift-. (period)
 | “No administrator password was given, so SeaDAS wasn't installed” | The password prompt was cancelled. Run Install SeaDAS again and enter an administrator password, or choose **Only for me**. |
 | “SeaDAS is running from … Quit SeaDAS and run the installer again” | Quit SeaDAS (SeaDAS menu > Quit SeaDAS), then run Install SeaDAS again. |
 | macOS asks to allow Install SeaDAS to update or delete other apps (App Management) | Click **Allow**, or allow it in System Settings > Privacy & Security > App Management. It's needed to replace an older SeaDAS.app. [To be confirmed in testing.] |
+| macOS asks whether SeaDAS may access files in your Downloads (or Desktop, Documents) folder | Click **Allow**. macOS asks once per folder, the first time SeaDAS opens a file there. If you clicked Don't Allow, turn SeaDAS on in System Settings > Privacy & Security > Files & Folders. |
 | SeaDAS doesn't appear in Launchpad | Open it from ~/Applications or /Applications in Finder. |
 | SeaDAS warns that the processors were built for a newer macOS | Choose **Continue Anyway**; the processors often still work. If one fails, update macOS, or run OCSSW in Docker (see [Install the processing tools (OCSSW)](#install-the-processing-tools-ocssw)). |
 | A processor fails with `Library not loaded: /opt/homebrew/opt/...` (for example `libgfortran.5.dylib` or `libssl.3.dylib`) | Install the Homebrew packages: `brew install gcc openssl@3 zstd` (see [Other components](#other-components)). |

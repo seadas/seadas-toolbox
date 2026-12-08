@@ -1,7 +1,8 @@
 #!/bin/bash
 #
 # Installs SeaDAS.app for the macOS installer (install-for-mac-app.xml).
-# The installer's ProcessPanel runs it after the user picked where SeaDAS goes:
+# It is in "Install SeaDAS.app" (Contents/Resources), and the installer's ProcessPanel runs
+# it after the user picked where SeaDAS goes:
 #
 #   install-seadas-app.sh <folder> <remove-old-install>
 #
@@ -93,7 +94,7 @@ if pgrep -f "$DIR/$APP_NAME/Contents/" >/dev/null 2>&1; then
 fi
 
 # 2. Copy the app, as administrator if the folder needs it.
-say "Copying SeaDAS to $DIR ..."
+say "Copying SeaDAS to $DIR (this can take a minute) ..."
 # The folder must be writable, and an app already there must be the user's to replace
 # (one installed as administrator belongs to root).
 writable=false
@@ -141,6 +142,11 @@ else
 fi
 LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 [ -x "$LSREGISTER" ] && "$LSREGISTER" -f "$APP" >/dev/null 2>&1
+# Ask Spotlight to index the app now; otherwise it can take minutes to show up in Spotlight
+# and the Apps view. Best effort: the install doesn't depend on it.
+if command -v mdimport >/dev/null 2>&1; then
+    mdimport "$APP" >/dev/null 2>&1 || true
+fi
 
 # 4. The old folder install in ~/SeaDAS. Only its program files are removed; ocssw and
 #    anything else stay. It is recognized by its launcher app and settings.
@@ -170,5 +176,10 @@ if [ -d "$HOME/.seadas/var/cache" ]; then
     rm -rf "$HOME/.seadas/var/cache" && say "Cleared the SeaDAS module cache (~/.seadas/var/cache)"
 fi
 
-say "SeaDAS is installed. Open it from $DIR or Launchpad."
+say "SeaDAS is installed in $DIR. To open it, search for SeaDAS in Spotlight, or open $APP."
+# 6. Tell start-installer.sh where SeaDAS.app is: it shows it in Finder after the installer
+#    window closes, so Finder doesn't cover the installer before Done is clicked.
+if [ -n "${SEADAS_REVEAL_FILE:-}" ]; then
+    printf '%s\n' "$APP" > "$SEADAS_REVEAL_FILE" 2>/dev/null || true
+fi
 exit 0

@@ -20,6 +20,8 @@ public class BathymetryReader {
     //  For test purposes here is the command line view:
     // OCSSWOldModel/run/data/common:   ncdump -h ETOPO1_ocssw.nc
 
+    // One NetcdfFile is shared by all tile threads, and netcdf-java HDF5 reads are not thread-safe
+    // (parallel reads fail with "DataBTree doesnt start with TREE"), so the read methods are synchronized.
     private NetcdfFile ncFile;
 
     float startLat = 0;
@@ -71,7 +73,7 @@ public class BathymetryReader {
         }
     }
 
-    public Array getHeightArray(int[] origin, int[] shape) {
+    public synchronized Array getHeightArray(int[] origin, int[] shape) {
 
         Array heightArray = null;
 
@@ -90,7 +92,7 @@ public class BathymetryReader {
         }
     }
 
-    public Array getWaterSurfaceHeightArray(int[] origin, int[] shape) {
+    public synchronized Array getWaterSurfaceHeightArray(int[] origin, int[] shape) {
 
         Array heightArray = null;
 
@@ -109,7 +111,7 @@ public class BathymetryReader {
         }
     }
 
-    public short getHeight(int latIndex, int lonIndex) {
+    public synchronized short getHeight(int latIndex, int lonIndex) {
 
         short height;
         int[] origin = new int[]{latIndex, lonIndex};
