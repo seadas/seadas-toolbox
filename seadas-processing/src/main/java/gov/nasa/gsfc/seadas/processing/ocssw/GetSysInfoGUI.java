@@ -352,6 +352,16 @@ public class GetSysInfoGUI {
                 appendToPane(sysInfoTextpane, currentInfoLine, Color.RED);
             }
 
+            // The launcher reads <userdir>/etc/seadas.conf after the one above, so its settings win
+            // (on macOS the app's own file can't be edited). Show it when the user has one.
+            Path userSeadasConf = Paths.get(System.getProperty("netbeans.user", appDataDir.toString()))
+                    .resolve("etc").resolve("seadas.conf");
+            if (Files.exists(userSeadasConf)) {
+                currentInfoLine = "VM Configuration (user, overrides the above): " + userSeadasConf.toString() + "\n";
+                sysInfoText += currentInfoLine;
+                appendToPane(sysInfoTextpane, currentInfoLine, Color.BLACK);
+            }
+
             currentInfoLine = "VM Configuration: " + appHomeSnapConf.toString() + "\n";
             sysInfoText += currentInfoLine;
             appendToPane(sysInfoTextpane, currentInfoLine, Color.BLACK);
