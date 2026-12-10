@@ -27,11 +27,11 @@ import org.esa.snap.core.gpf.annotations.Parameter;
 import org.esa.snap.core.gpf.annotations.SourceProduct;
 import org.esa.snap.core.gpf.annotations.TargetProduct;
 import org.esa.snap.core.util.ProductUtils;
-import org.esa.snap.rcp.imgfilter.model.Filter;
 
 import java.awt.*;
 import java.io.IOException;
 import java.text.MessageFormat;
+import java.util.Arrays;
 
 /**
  * The watermask operator is a GPF-Operator. It takes the geographic bounds of the input product and creates a new
@@ -302,13 +302,16 @@ public class WatermaskOp extends Operator {
 
         if (includeMasks) {
 
-            final Filter meanFilter = new Filter("Mean " + Integer.toString(coastalGridSize) + "x" + Integer.toString(coastalGridSize), "mean" + Integer.toString(coastalGridSize), Filter.Operation.MEAN, coastalGridSize, coastalGridSize);
-            final Kernel meanKernel = new Kernel(meanFilter.getKernelWidth(),
-                    meanFilter.getKernelHeight(),
-                    meanFilter.getKernelOffsetX(),
-                    meanFilter.getKernelOffsetY(),
-                    1.0 / meanFilter.getKernelQuotient(),
-                    meanFilter.getKernelElements());
+            // Same kernel that SNAP Desktop's imgfilter Filter builds for Operation.MEAN (all ones, centred,
+            // quotient 1). Built here directly so the operator does not need snap-rcp, which gpt does not load.
+            final double[] meanKernelElements = new double[coastalGridSize * coastalGridSize];
+            Arrays.fill(meanKernelElements, 1.0);
+            final Kernel meanKernel = new Kernel(coastalGridSize,
+                    coastalGridSize,
+                    coastalGridSize / 2,
+                    coastalGridSize / 2,
+                    1.0,
+                    meanKernelElements);
 
             int count = 1;
 //        final ConvolutionFilterBand filteredCoastlineBand = new ConvolutionFilterBand(

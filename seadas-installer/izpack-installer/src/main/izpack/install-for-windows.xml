@@ -66,9 +66,9 @@
         <variable name="OPTTBXROOT" value="$INSTALL_PATH/seadas/optical-toolbox"/>
         <variable name="SEADASTBXROOT" value="$USER_HOME/seadas/seadas-toolbox"/>
         <variable name="InstallerFrame.logfilePath" value="Default"/>
-        <variable name="WELCOME_TEXT" value="SeaDAS 12.0.0 Installer"/>
+        <variable name="WELCOME_TEXT" value="SeaDAS 12.1.0 Installer"/>
         <variable name="WELCOME_VERSION" value="Version: 1.1"/>
-        <variable name="FINISH_TEXT" value="SeaDAS 12.0.0 is successfully installed. Enjoy!"/>
+        <variable name="FINISH_TEXT" value="SeaDAS 12.1.0 is successfully installed. Enjoy!"/>
         <variable name="DesktopShortcutCheckboxEnabled" value="true"/>
         <variable name="ceresContext" value="seadas"/>
         <variable name="seadasDebug" value="false"/>
@@ -78,7 +78,7 @@
         <variable name="runSeaDASAfterInstall" value="${runSeaDASAfterInstall}"/>
 
         <variable name="JDKPathPanel.minVersion" value="21.0.0"/>
-        <variable name="JDKPathPanel.maxVersion" value="21.0.8"/>
+        <variable name="JDKPathPanel.maxVersion" value="21.0.13.1"/>
         <variable name="JDKPathPanel.skipIfValid" value="yes"/>
         <variable name="extra_clusters" value="seadas-toolbox"/>
     </variables>
@@ -118,7 +118,7 @@
     </panels>
 
     <dynamicvariables>
-        <variable name="jdkhome" value="$INSTALL_PATH\jdk-21.0.8+9-jre"/>
+        <variable name="jdkhome" value="$INSTALL_PATH\jdk-21.0.13.1+2-jre"/>
     </dynamicvariables>
 
     <packs>
@@ -174,11 +174,11 @@
         </pack>
         <pack name="JDK21 JRE" required="yes" id="pack.jdk21.jre">
             <description>JDK21 JRE</description>
-            <file src="packs/jre/OpenJDK21U-jre_x64_windows_hotspot_21.0.8_9.zip" targetdir="${INSTALL_PATH}"
+            <file src="packs/jre/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip" targetdir="${INSTALL_PATH}"
                   unpack="true" override="true"></file>
             <executable type="bin" stage="never" failure="warn" keep="true">
-                <fileset targetdir="$INSTALL_PATH\jdk-21.0.8+9-jre\bin" includes="*"/>
-                <fileset targetdir="$INSTALL_PATH\jdk-21.0.8+9-jre\lib" includes="*"/>
+                <fileset targetdir="$INSTALL_PATH\jdk-21.0.13.1+2-jre\bin" includes="*"/>
+                <fileset targetdir="$INSTALL_PATH\jdk-21.0.13.1+2-jre\lib" includes="*"/>
             </executable>
         </pack>
     </packs>

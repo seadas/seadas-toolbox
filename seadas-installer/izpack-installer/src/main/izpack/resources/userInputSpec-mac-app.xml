@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The location page of the SeaDAS.app installer (install-for-mac-app.xml). -->
+<izpack:userinput version="5.0"
+                  xmlns:izpack="http://izpack.org/schema/userinput"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://izpack.org/schema/userinput http://izpack.org/schema/5.0/izpack-userinput-5.0.xsd">
+
+    <panel id="appLocation">
+        <field type="title" txt="Where should SeaDAS be installed?" bold="true" size="1.4"/>
+        <field type="space"/>
+        <!-- The labels are HTML with line breaks: Swing doesn't wrap them, so long ones ran past
+             the window edge.
+             install-seadas-app.sh turns "system" into /Applications and "user" into ~/Applications.
+             IzPack fills in $USER_HOME, so the label shows the real folder, e.g. /Users/jane. -->
+        <field type="radio" variable="appFolder">
+            <spec>
+                <choice txt="&lt;html&gt;For all users of this Mac. May ask for an administrator password.&lt;br&gt;/Applications/SeaDAS.app&lt;/html&gt;"
+                        value="system" set="true"/>
+                <choice txt="&lt;html&gt;Only for me. No administrator password needed.&lt;br&gt;$USER_HOME/Applications/SeaDAS.app&lt;/html&gt;"
+                        value="user"/>
+            </spec>
+        </field>
+        <field type="space"/>
+        <field type="divider" align="top" conditionid="oldFolderInstall"/>
+        <field type="staticText" align="left" conditionid="oldFolderInstall"
+               txt="An older SeaDAS is installed in the SeaDAS folder in your home folder."/>
+        <field type="check" variable="removeOldInstall" conditionid="oldFolderInstall">
+            <spec txt="&lt;html&gt;Remove the older SeaDAS program files from it.&lt;br&gt;OCSSW and your own files there are kept.&lt;/html&gt;"
+                  true="true" false="false" set="false"/>
+        </field>
+        <field type="space"/>
+        <field type="staticText" align="left" txt="Click Next to install SeaDAS."/>
+    </panel>
+
+</izpack:userinput>

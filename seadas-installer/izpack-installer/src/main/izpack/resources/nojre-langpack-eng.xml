@@ -13,4 +13,6 @@
                  xsi:schemaLocation="http://izpack.org/schema/langpack http://izpack.org/schema/5.0/izpack-langpack-5.0.xsd">
     <str id="JDKPathPanel.intro" txt="SeaDAS needs a Java Development Kit (JDK) ${JDKPathPanel.minVersion} or newer. A Java runtime (JRE) alone is not enough: the folder must contain bin/javac."/>
     <str id="JDKPathPanel.jdkDownload" txt="&lt;html&gt;&lt;p&gt;SeaDAS needs a Java Development Kit (JDK) ${JDKPathPanel.minVersion} or newer.&lt;p/&gt; If none is installed, download one from &lt;a href='https://adoptium.net/temurin/releases/'&gt;https://adoptium.net/temurin/releases/&lt;/a&gt;, or use the SeaDAS installer with bundled Java.&lt;/html&gt;"/>
+    <str id="javaSecurity.headline" txt="Java Security Warning"/>
+    <str id="HTMLInfoPanel.javaSecurity" txt="Please read before you continue:"/>
 </izpack:langpack>

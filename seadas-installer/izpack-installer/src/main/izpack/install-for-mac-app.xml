@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--
+    macOS installer for SeaDAS.app (mvn package -P mac-app).
+
+    Unlike install-for-mac.xml, this installer carries no SeaDAS files. It runs inside
+    "Install SeaDAS.app" on the .dmg, which also holds the signed SeaDAS.app built by
+    mac-installer-files/build-mac-app.sh, and passes its location in SEADAS_APP_SOURCE.
+    The user picks /Applications or ~/Applications, and install-seadas-app.sh (also in
+    "Install SeaDAS.app", path in SEADAS_INSTALL_SCRIPT) copies SeaDAS.app there, asking for
+    an administrator password only when the folder needs it.
+
+    There is no InstallPanel: the installer itself unpacks nothing, so the page after the
+    location page is the copy, with its output. (An InstallPanel that only unpacked the
+    script finished at once and looked like a step that did nothing.)
+-->
+<izpack:installation version="5.0"
+                     xmlns:izpack="http://izpack.org/schema/installation"
+                     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                     xsi:schemaLocation="http://izpack.org/schema/installation http://izpack.org/schema/5.0/izpack-installation-5.0.xsd">
+    <info>
+        <appname>SeaDAS</appname>
+        <appversion>12.1.0</appversion>
+        <url>https://seadas.gsfc.nasa.gov</url>
+        <authors>
+            <author name="NASA Ocean Biology Processing Group" email=""/>
+        </authors>
+        <!-- SeaDAS.app is removed by moving it to the Trash, as other Mac apps are. -->
+        <uninstaller write="no"/>
+    </info>
+
+    <guiprefs width="800" height="600" resizable="yes">
+        <modifier key="useSplashScreen" value="1000"/>
+        <modifier key="useHeadingPanel" value="yes"/>
+        <modifier key="useButtonIcons" value="yes"/>
+        <modifier key="useLabelIcons" value="no"/>
+        <modifier key="labelGap" value="2"/>
+        <modifier key="layoutAnchor" value="NORTHWEST"/>
+        <modifier key="headingImageOnLeft" value="yes"/>
+        <modifier key="headingLineCount" value="1"/>
+        <modifier key="headingFontSize" value="1.5"/>
+        <modifier key="headingBackgroundColor" value="0x00ffffff"/>
+        <!-- No step counter: a progress bar of the pages looked like install progress. -->
+    </guiprefs>
+
+    <locale>
+        <langpack iso3="eng"/>
+    </locale>
+
+    <resources>
+        <res id="HTMLLicencePanel.licence" src="legal/seadas_license.html"/>
+        <res id="HTMLInfoPanel.welcome" src="about/welcome-mac-app.html"/>
+        <res id="SeaDASLogo" src="images/seadas-icon-128.png"/>
+        <res id="Installer.image" src="images/seadas-installer.png"/>
+        <res id="Splash.image" src="images/seadas-installer.png"/>
+        <res id="userInputSpec.xml" src="resources/userInputSpec-mac-app.xml"/>
+        <res id="ProcessPanel.Spec.xml" src="resources/ProcessPanel.Spec-mac-app.xml"/>
+        <res id="CustomLangPack.xml_eng" src="resources/mac-app-langpack-eng.xml"/>
+    </resources>
+
+    <variables>
+        <!-- Shown on the welcome and last pages. -->
+        <variable name="SEADAS_VERSION" value="12.1.0"/>
+        <!-- Not used (nothing is unpacked); set so IzPack never asks for or defaults it. -->
+        <variable name="INSTALL_PATH" value="$USER_HOME/Library/Caches/SeaDAS-installer"/>
+        <variable name="InstallerFrame.logfilePath" value="Default"/>
+        <!-- Set on the location page. -->
+        <variable name="appFolder" value="/Applications"/>
+        <variable name="removeOldInstall" value="true"/>
+    </variables>
+
+    <conditions>
+        <!-- A folder install of SeaDAS 12.0.0 or older in ~/SeaDAS. -->
+        <condition type="exists" id="oldFolderInstall">
+            <file>$USER_HOME/SeaDAS/bin/seadas.app</file>
+        </condition>
+    </conditions>
+
+    <panels>
+        <panel classname="HTMLInfoPanel" id="welcome"/>
+        <panel classname="HTMLLicencePanel" id="licence"/>
+        <panel classname="UserInputPanel" id="appLocation"/>
+        <panel classname="ProcessPanel" id="installApp"/>
+        <panel classname="SimpleFinishPanel" id="finish"/>
+    </panels>
+
+    <packs>
+        <!-- IzPack needs a pack; it is empty, since install-seadas-app.sh does the install. -->
+        <pack name="SeaDAS" required="yes" preselected="yes">
+            <description>SeaDAS.app</description>
+        </pack>
+    </packs>
+</izpack:installation>
