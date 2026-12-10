@@ -51,6 +51,8 @@ final class SatelliteStep extends Step {
     /** Rows of the product list: one per sensor and product, with its standard and near-real-time versions. */
     private final List<ProductRow> rows = new ArrayList<>();
     private final JCheckBox nrt = new JCheckBox("Use the near-real-time versions");
+    /** Which products use the other version than the toggle says, because it's the only one here. */
+    private final JLabel versionNote = Look.small("");
     private final JSpinner window = new JSpinner(new SpinnerNumberModel(3.0, 0.25, 3.0, 0.25));
     private final JRadioButton allVariables = new JRadioButton("All variables", true);
     private final JRadioButton someVariables = new JRadioButton("Choose…");
@@ -124,6 +126,32 @@ final class SatelliteStep extends Step {
         refresh();
     }
 
+    private static final String NRT_TIP = "Near-real-time products come out within hours; the standard ones are "
+            + "reprocessed later with better ancillary data.";
+
+    /**
+     * The products shown in the other version than the toggle asks for, because it's the only one
+     * here: {@code Only the near-real-time version is in UAT: MODIS Aqua, PACE OCI.}; empty if none.
+     */
+    private String versionNote(boolean nearRealTime) {
+        List<String> names = new ArrayList<>();
+        for (ProductRow row : rows) {
+            if (row.versions.size() == 1 && row.shown.nrt() != nearRealTime) {
+                names.add(row.box.getText().replaceFirst(",.*", ""));
+            }
+        }
+        if (names.isEmpty()) {
+            return "";
+        }
+        return "Only the " + (nearRealTime ? "standard" : "near-real-time") + " version is in " + where() + ": "
+                + String.join(", ", names) + ".";
+    }
+
+    /** The environment, as the product list names it. */
+    private String where() {
+        return environment == HarmonyEnvironment.UAT ? "UAT" : "production";
+    }
+
     // ------------------------------------------------------------ layout
 
     private JComponent productsCard() {
@@ -156,9 +184,10 @@ final class SatelliteStep extends Step {
                 BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, Look.TRACK),
                         BorderFactory.createEmptyBorder(8, 0, 0, 0))));
         nrt.setOpaque(false);
-        nrt.setToolTipText("Near-real-time products come out within hours; the standard ones are reprocessed "
-                + "later with better ancillary data.");
         toggle.add(nrt, BorderLayout.WEST);
+        versionNote.setForeground(Look.MUTED);
+        versionNote.setBorder(BorderFactory.createEmptyBorder(4, 2, 0, 0));
+        toggle.add(versionNote, BorderLayout.SOUTH);
         list.add(left(toggle));
 
         Look.Card card = new Look.Card(new BorderLayout());
@@ -323,7 +352,13 @@ final class SatelliteStep extends Step {
             for (ProductRow row : rows) {
                 row.show(nrt.isSelected(), chosen, locked);
             }
-            nrt.setEnabled(!locked);
+            // The toggle only matters for a product with both versions in this environment.
+            boolean choice = rows.stream().anyMatch(r -> r.versions.size() > 1);
+            nrt.setEnabled(!locked && choice);
+            nrt.setToolTipText(choice ? NRT_TIP : "In " + where() + " each product has only one version: "
+                    + "the one shown beside its name.");
+            versionNote.setText(versionNote(nrt.isSelected()));
+            versionNote.setVisible(!versionNote.getText().isEmpty());
 
             window.setValue(session.halfWindow().toSeconds() / 3600.0);
             timeRule.setText(rule("Time difference", "≤ " + hours(session.halfWindow())).getText());
@@ -640,8 +675,10 @@ final class SatelliteStep extends Step {
             shown = ticked != null ? ticked : version(nearRealTime);
             box.setSelected(ticked != null);
             box.setEnabled(!locked);
+            // Not the version the toggle asks for: say why, so the NRT name isn't a surprise.
+            boolean only = versions.size() == 1 && shown.nrt() != nearRealTime;
             id.setText(shown.shortName());
-            box.setToolTipText(shown.label());
+            box.setToolTipText(shown.label() + (only ? ": the only version in " + where() : ""));
         }
     }
 }
