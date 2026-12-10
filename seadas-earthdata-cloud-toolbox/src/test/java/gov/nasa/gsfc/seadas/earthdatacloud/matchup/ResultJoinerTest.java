@@ -267,6 +267,40 @@ class ResultJoinerTest {
         assertEquals("! Run record: cruise.matchup.json", out.get(end - 2));
     }
 
+    /**
+     * The service writes a mean and sd of 0 for a variable with no valid pixels, as the script does;
+     * the file gets missing values instead. CSVs from a UAT run on 2026-12-10 (MODIS Aqua NRT).
+     */
+    @Test
+    void aVariableWithNoValidPixelsIsMissingNotZero() throws Exception {
+        SeabassFile file = parse("/begin_header", "/investigators=Test", "/missing=-9999", "/delimiter=comma",
+                "/fields=station,date,time,lat,lon,Tot_Chl_a",
+                "/units=none,yyyymmdd,hh:mm:ss,degrees,degrees,mg/m^3", "/end_header",
+                "st01,20260602,15:00:00,-0.2430,-8.1150,0.210",
+                "st02,20260602,16:45:00,22.8330,-37.9200,0.045");
+        MatchupProduct modisa = new MatchupProduct("C1272940552-OB_CLOUD", "MODISA_L2_OC_NRT", Map.of());
+        ResultJoiner.ProductRows rows = rows(modisa,
+                0, csv("uat-test/AQUA_MODIS.20260602T160501.L2.OC.NRT.csv"),
+                1, csv("uat-test/AQUA_MODIS.20260602T175001.L2.OC.NRT.csv"));
+        List<String> out = ResultJoiner.join(file, SeabassObservations.of(file), List.of(rows),
+                ResultJoiner.Rows.ALL, RUN).writer().lines();
+
+        Map<String, String> rejected = row(out, 0);
+        assertEquals("no", rejected.get("matchup_found"));
+        assertEquals("AQUA_MODIS.20260602T160501.L2.OC.NRT.nc", rejected.get("modis_aqua_l2fname"));
+        assertEquals("4020.0", rejected.get("modis_aqua_tdiff"));
+        for (String field : List.of("modis_aqua_chlor_a", "modis_aqua_chlor_a_sd", "modis_aqua_rrs_443",
+                "modis_aqua_rrs_443_sd", "modis_aqua_aot_869", "modis_aqua_angstrom")) {
+            assertEquals("-9999", rejected.get(field), field + ": the service wrote 0.000000 with no valid pixels");
+        }
+
+        Map<String, String> matched = row(out, 1);
+        assertEquals("yes", matched.get("matchup_found"));
+        assertEquals("0.029981", matched.get("modis_aqua_chlor_a"), "the service's text, as before");
+        assertEquals("0.012061", matched.get("modis_aqua_rrs_443"));
+        assertTrue(out.contains("! A variable with no valid pixels in the box is written as missing, where mk_matchup.py"));
+    }
+
     @Test
     void columnPrefixesAreTheGranulesNotCmrs() {
         assertEquals("viirs_jpss-1", MatchupProduct.prefix("JPSS1_VIIRS.20261001T224201.L2.OC.nc"));

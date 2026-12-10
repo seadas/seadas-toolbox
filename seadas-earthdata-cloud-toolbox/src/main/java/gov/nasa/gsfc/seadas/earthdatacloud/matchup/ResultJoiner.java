@@ -24,7 +24,11 @@ import java.util.Set;
  * {@code _<var>} and {@code _<var>_sd} per variable ({@code _qual_sst_mean} and
  * {@code _max} for SST), {@code _<var>_<wl>}, {@code _sd} and {@code _unc} per
  * PACE OCI band, then {@code matchup_found} ({@code yes}/{@code no}). Values are
- * copied as the service wrote them, which is the text the script writes.
+ * copied as the service wrote them, which is the text the script writes, with
+ * one exception: a variable with no valid pixels in the box is written as
+ * missing. The service, like the script, gives such a variable a mean and sd of
+ * 0 (val_extract's statistics of no values), which would read as a real value;
+ * its {@code sat_<var>_valid_pixel_count} of 0 says it isn't one.
  *
  * <p><b>One satellite row per observation.</b> An observation can have rows
  * from several granules. The joiner writes the best: a matched granule first,
@@ -179,7 +183,7 @@ public final class ResultJoiner {
                     }
                     sst |= column.name().contains("qual_sst");
                     for (Map.Entry<Integer, Map<String, String>> pick : best.entrySet()) {
-                        writer.set(pick.getKey(), column.name(), column.units(), pick.getValue().get(column.source()));
+                        writer.set(pick.getKey(), column.name(), column.units(), value(pick.getValue(), column));
                     }
                 }
             }
@@ -203,8 +207,22 @@ public final class ResultJoiner {
 
     // ------------------------------------------------------------ columns
 
-    /** An output column: its name (before lower-casing), units, and the service column it comes from. */
-    record Column(String name, String units, String source, boolean optional) {
+    /**
+     * An output column: its name (before lower-casing), units, the service column it comes from,
+     * and the service column with its variable's valid pixel count (null when there is none).
+     */
+    record Column(String name, String units, String source, boolean optional, String count) {
+        Column(String name, String units, String source, boolean optional) {
+            this(name, units, source, optional, null);
+        }
+    }
+
+    /** A service row's value for a column; null (missing) when the variable had no valid pixels. */
+    static String value(Map<String, String> row, Column column) {
+        if (column.count() != null && number(row.get(column.count())) == 0.0) {
+            return null;
+        }
+        return row.get(column.source());
     }
 
     /** The output columns for a product, in the script's order, from the service's header. */
@@ -226,9 +244,11 @@ public final class ResultJoiner {
             String base = rest.substring(0, cut);
             String suffix = rest.substring(cut + 1);
             String name = prefix + "_" + base;
+            String count = all.contains("sat_" + base + "_valid_pixel_count") ? "sat_" + base + "_valid_pixel_count"
+                    : null;
             if (base.contains("qual_sst")) {
                 if (suffix.equals("mean") || suffix.equals("max")) {
-                    columns.add(new Column(name + "_" + suffix, "none", source, false));
+                    columns.add(new Column(name + "_" + suffix, "none", source, false, count));
                 }
             } else if (all.contains("sat_" + base + "_unc")) {
                 String cube = base.replaceFirst("_[0-9.]+$", "");
@@ -239,9 +259,9 @@ public final class ResultJoiner {
                     default -> { }
                 }
             } else if (suffix.equals("mean")) {
-                columns.add(new Column(name, product.unitsOf(base), source, false));
+                columns.add(new Column(name, product.unitsOf(base), source, false, count));
             } else if (suffix.equals("sd")) {
-                columns.add(new Column(name + "_sd", product.unitsOf(base), source, false));
+                columns.add(new Column(name + "_sd", product.unitsOf(base), source, false, count));
             }
         }
         return columns;
@@ -305,6 +325,8 @@ public final class ResultJoiner {
         }
         lines.add(" One satellite granule per observation: a matched granule first, then the smallest");
         lines.add("     time difference. A rejected granule's values are kept, with matchup_found=no.");
+        lines.add(" A variable with no valid pixels in the box is written as missing, where mk_matchup.py");
+        lines.add("     writes 0.");
         lines.add(" WARNINGS: in situ data are NOT adjusted to water-leaving values, and potential");
         lines.add("     oversampling by the in situ data in time or space is NOT accounted for.");
         lines.add(" EXCLUSION CRITERIA (fixed in the service), after S.W. Bailey and P.J. Werdell, \"A multi-sensor");
