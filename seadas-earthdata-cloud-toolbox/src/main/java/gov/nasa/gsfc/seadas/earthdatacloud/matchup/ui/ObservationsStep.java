@@ -11,6 +11,7 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTable;
+import javax.swing.filechooser.FileFilter;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.TableCellRenderer;
@@ -195,13 +196,57 @@ final class ObservationsStep extends Step {
     }
 
     private void chooseRecord() {
-        JFileChooser chooser = new JFileChooser(PREFS.get(LAST_DIR, System.getProperty("user.home")));
+        File start = new File(PREFS.get(LAST_DIR, System.getProperty("user.home")));
+        JFileChooser chooser = new JFileChooser(recordFor(start) != null ? start.getParentFile() : start) {
+            @Override
+            public void approveSelection() {
+                // A run's results folder stands for its record.
+                File record = recordFor(getSelectedFile());
+                if (record != null) {
+                    setSelectedFile(record);
+                }
+                super.approveSelection();
+            }
+        };
         chooser.setDialogTitle("Resume a matchup run");
-        chooser.setFileFilter(new FileNameExtensionFilter("Matchup run records (*.matchup-run*.json)", "json"));
+        chooser.setFileFilter(RECORDS);
         if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION && confirmLeavingRun()) {
             PREFS.put(LAST_DIR, chooser.getSelectedFile().getParent());
             resumeRecord(chooser.getSelectedFile().toPath());
         }
+    }
+
+    /** Run records, and folders other than the runs' results folders, which only hold the downloads. */
+    static final FileFilter RECORDS = new FileFilter() {
+        @Override
+        public boolean accept(File file) {
+            if (file.isDirectory()) {
+                return recordFor(file) == null;
+            }
+            return isRecord(file.getName());
+        }
+
+        @Override
+        public String getDescription() {
+            return "Matchup run records (*.matchup-run*.json)";
+        }
+    };
+
+    /** A record's name, as {@link MatchupSession#recordPath} and its numbered alternatives give it. */
+    static boolean isRecord(String name) {
+        return RECORD_NAME.matcher(name).matches();
+    }
+
+    private static final Pattern RECORD_NAME = Pattern.compile(".+\\.matchup-run(-\\d+)?\\.json");
+
+    /** The record a run's results folder ({@code <record>.results}) belongs to, or null for any other file. */
+    static File recordFor(File file) {
+        if (file == null || !file.isDirectory() || !file.getName().endsWith(".results")) {
+            return null;
+        }
+        String name = file.getName().substring(0, file.getName().length() - ".results".length());
+        File record = new File(file.getParentFile(), name);
+        return isRecord(name) && record.isFile() ? record : null;
     }
 
     private void resumeRecord(Path record) {
