@@ -3,6 +3,7 @@ package gov.nasa.gsfc.seadas.earthdatacloud.matchup.ui;
 import gov.nasa.gsfc.seadas.earthdatacloud.matchup.CoverageChecker;
 import gov.nasa.gsfc.seadas.earthdatacloud.matchup.HarmonyEnvironment;
 import gov.nasa.gsfc.seadas.earthdatacloud.matchup.HarmonyException;
+import gov.nasa.gsfc.seadas.earthdatacloud.matchup.HarmonyJobClient;
 import gov.nasa.gsfc.seadas.earthdatacloud.matchup.HttpTransport;
 import gov.nasa.gsfc.seadas.earthdatacloud.matchup.MatchupCollections;
 import gov.nasa.gsfc.seadas.earthdatacloud.matchup.MatchupProduct;
@@ -299,8 +300,9 @@ final class SatelliteStep extends Step {
                 + "The time window is how far from the observation a granule may be (at most 3 hours, the matchup's "
                 + "limit). Variables: all, or only those you choose; the time difference, CV and pixel counts are "
                 + "always reported.\n\n"
-                + "Check coverage asks CMR which observations have a granule in their box and time window. Those "
-                + "without one aren't sent, which saves Harmony jobs.";
+                + "Check coverage asks Harmony whether it offers the matchup for each product, and CMR which "
+                + "observations have a granule in their box and time window. Requests for a product without the "
+                + "matchup, or for an observation without a granule, aren't sent, which saves Harmony jobs.";
     }
 
     @Override
@@ -486,8 +488,13 @@ final class SatelliteStep extends Step {
             c.weightx = 1;
             c.fill = GridBagConstraints.HORIZONTAL;
             coverageBars.add(bar, c);
-            JLabel count = new JLabel((coverage == null ? "up to " : "") + Text.plural(requests, "request",
-                    "requests"));
+            boolean noService = coverage != null && run != null && offersNoMatchup(run, entry.id(environment));
+            JLabel count = new JLabel(noService ? "no service" : (coverage == null ? "up to " : "")
+                    + Text.plural(requests, "request", "requests"));
+            if (noService) {
+                count.setForeground(Look.ORANGE_TEXT);
+                count.setToolTipText("Harmony doesn’t offer the matchup for this product in " + where());
+            }
             count.setFont(Look.mono());
             c.gridx = 2;
             c.weightx = 0;
@@ -508,7 +515,25 @@ final class SatelliteStep extends Step {
                     + "</b> · about " + inFlight + " at a time</html>");
             return;
         }
-        StringBuilder text = new StringBuilder("<html><b>").append(coverage.withOverpass()).append("</b> of ")
+        List<String> noService = new ArrayList<>();
+        for (MatchupCollections.Entry entry : chosen) {
+            if (run != null && offersNoMatchup(run, entry.id(environment))) {
+                noService.add(shortLabel(entry));
+            }
+        }
+        StringBuilder text = new StringBuilder("<html>");
+        if (!noService.isEmpty()) {
+            text.append("<font color='").append(Look.hex(Look.ORANGE_TEXT)).append("'>Harmony doesn’t offer the ")
+                    .append("matchup for ").append(Text.escape(String.join(", ", noService))).append(" in ")
+                    .append(where()).append(noService.size() == 1 ? ", so its requests" : ", so their requests")
+                    .append(" won’t be sent.</font><br>");
+        }
+        if (noService.size() == chosen.size()) {
+            coverageLabel.setText(text.append("</html>").toString());
+            totalLabel.setText("<html><b>0 requests</b></html>");
+            return;
+        }
+        text.append("<b>").append(coverage.withOverpass()).append("</b> of ")
                 .append(coverage.observations()).append(coverage.observations() == 1 ? " observation" : " observations")
                 .append(" have at least one overpass; <b>").append(coverage.noOverpass())
                 .append("</b> have none and won’t be sent.");
@@ -529,6 +554,12 @@ final class SatelliteStep extends Step {
                 + inFlight + " at a time</html>");
     }
 
+    /** Whether the run skipped a collection's requests because Harmony has no matchup for it. */
+    private static boolean offersNoMatchup(MatchupRun run, String collection) {
+        return run.tasks().stream().anyMatch(t -> t.collection().equals(collection)
+                && MatchupRun.NO_SERVICE.equals(t.message()));
+    }
+
     /** {@code MODIS Aqua OC}, {@code PACE OCI AOP}, {@code VIIRS SNPP SST3}: for narrow places. */
     static String shortLabel(MatchupCollections.Entry entry) {
         String product = entry.product().equals("ocean color") ? "OC" : entry.product();
@@ -545,11 +576,13 @@ final class SatelliteStep extends Step {
         }
         stopCheck.set(false);
         checkProgress.setValue(0);
-        checkProgress.setString("Asking CMR…");
+        checkProgress.setString("Asking Harmony and CMR…");
         checkProgress.setVisible(true);
         checking = Background.run(this, "Coverage check", () -> {
             CoverageChecker checker = CoverageChecker.create(environment, this::token);
             try {
+                // A product Harmony doesn't offer the matchup for would only give failed jobs.
+                run.checkServices(HarmonyJobClient.create(environment, this::token));
                 return run.checkCoverage(checker, stopCheck::get, (done, total) -> SwingUtilities.invokeLater(() -> {
                     checkProgress.setMaximum(total);
                     checkProgress.setValue(done);

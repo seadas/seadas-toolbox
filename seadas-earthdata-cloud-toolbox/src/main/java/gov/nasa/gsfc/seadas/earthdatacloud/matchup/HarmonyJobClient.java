@@ -149,6 +149,33 @@ public final class HarmonyJobClient {
         throw new IOException("Too many pages of links for job " + jobId);
     }
 
+    /** The output the matchup service returns; Harmony lists it for a collection only where the service runs. */
+    static final String MATCHUP_FORMAT = "text/csv";
+
+    /**
+     * Whether Harmony offers the matchup for a collection: its capabilities
+     * list the matchup's CSV output. Null when Harmony can't say (an error, or
+     * a collection it doesn't know), so the requests are sent and Harmony decides.
+     */
+    public Boolean offersMatchup(String collection) throws InterruptedException {
+        URI uri = URI.create(harmony + "/capabilities?version=2&collectionId="
+                + URLEncoder.encode(collection, StandardCharsets.UTF_8));
+        try (HttpTransport.Response response = call("GET", uri, null, true)) {
+            JSONArray formats = json(response).optJSONArray("outputFormats");
+            if (formats == null) {
+                return null;
+            }
+            for (int i = 0; i < formats.length(); i++) {
+                if (MATCHUP_FORMAT.equalsIgnoreCase(formats.optString(i))) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
     /** Asks Harmony to cancel a job. */
     public void cancel(String jobId) throws IOException, InterruptedException {
         call("POST", jobUri(jobId, "/cancel"), "", true).close();
