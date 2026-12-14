@@ -50,6 +50,7 @@ final class RunStep extends Step {
     private final Stat failed = new Stat("failed");
     private final Stat noOverpass = new Stat("no overpass");
     private final Stat notUsable = new Stat("not usable");
+    private final Stat noService = new Stat("no service");
     private final JLabel savedTo = new JLabel(" ");
     private final Look.Wrap savedNote = Look.small(" ");
     private final JButton runButton = new JButton("Start");
@@ -83,7 +84,7 @@ final class RunStep extends Step {
         saved.add(savedNote, BorderLayout.CENTER);
         JPanel stats = Look.clear(new BorderLayout(10, 0));
         stats.add(Look.row(10, done.card, running.card, queued.card, failed.card, noOverpass.card,
-                notUsable.card), BorderLayout.WEST);
+                notUsable.card, noService.card), BorderLayout.WEST);
         stats.add(saved, BorderLayout.CENTER);
 
         JPanel north = Look.clear(null);
@@ -241,9 +242,10 @@ final class RunStep extends Step {
                     + " at a time. Nothing sent yet.");
             bar.set(List.of(), List.of());
             percent.setText(" ");
-            for (Stat stat : List.of(done, running, queued, failed, noOverpass, notUsable)) {
+            for (Stat stat : List.of(done, running, queued, failed, noOverpass, notUsable, noService)) {
                 stat.set(0);
             }
+            noService.card.setVisible(false);
             savedTo.setText("Not saved yet");
             savedNote.setText("Start saves the run beside the SeaBASS file.");
         } else {
@@ -277,6 +279,10 @@ final class RunStep extends Step {
             failed.set(failedCount);
             noOverpass.set(skipped(run, true));
             notUsable.set(skipped(run, false));
+            noService.set(noService(run));
+            noService.card.setVisible(noService.value > 0);
+            noService.card.setToolTipText("Requests for a product Harmony doesn’t offer the matchup for in "
+                    + EnvironmentNames.name(session.options().environment()) + "; they aren’t sent.");
             savedTo.setText("<html>Saved to <font face='monospaced'>"
                     + Text.escape(run.record().getFileName().toString()) + "</font></html>");
             savedTo.setToolTipText(run.record().toString());
@@ -332,6 +338,8 @@ final class RunStep extends Step {
             String token = session.tokens().token(environment);
             HarmonyJobClient client = HarmonyJobClient.create(environment, () -> token);
             try {
+                // Also when coverage wasn't checked: requests for a product without the matchup would fail.
+                run.checkServices(client);
                 run.execute(client, stopRequested::get, new MatchupRun.Listener() {
                 });
             } catch (HarmonyException e) {
@@ -381,11 +389,20 @@ final class RunStep extends Step {
         int n = 0;
         for (MatchupRun.Task task : run.tasks()) {
             if (task.state() == MatchupRun.State.SKIPPED && task.sameAs() < 0) {
+                if (MatchupRun.NO_SERVICE.equals(task.message())) {
+                    continue;
+                }
                 boolean overpass = task.message() != null && task.message().startsWith(MatchupRun.NO_OVERPASS);
                 n += overpass == noOverpass ? 1 : 0;
             }
         }
         return n;
+    }
+
+    /** Requests not sent because Harmony doesn't offer the matchup for their product. */
+    static int noService(MatchupRun run) {
+        return (int) run.tasks().stream().filter(t -> t.state() == MatchupRun.State.SKIPPED
+                && MatchupRun.NO_SERVICE.equals(t.message())).count();
     }
 
     /** A count in a small card: the number large, its meaning under it. */

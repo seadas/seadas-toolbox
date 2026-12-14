@@ -22,8 +22,10 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 
@@ -430,6 +432,8 @@ public final class MatchupRun {
 
     /** The message of a task skipped by the coverage check. */
     public static final String NO_OVERPASS = "no overpass: no granule in the box and time window";
+    /** Why a task isn't sent when Harmony doesn't offer the matchup for its collection ({@link #checkServices}). */
+    public static final String NO_SERVICE = "no matchup service: Harmony doesn't offer the matchup for this collection";
 
     /**
      * What a coverage check found.
@@ -503,6 +507,43 @@ public final class MatchupRun {
         int checked = anyGranule.size();
         return new Coverage(checked, with, none, checked - with - none, counts().get(State.PENDING),
                 result.errors().values().stream().distinct().toList(), result.cancelled());
+    }
+
+    /**
+     * Asks Harmony, once per collection with pending tasks, whether it offers
+     * the matchup, and skips the pending tasks of each collection it doesn't
+     * ({@link #NO_SERVICE}): every one of them would fail. A collection Harmony
+     * can't answer for is left to the run.
+     *
+     * @return the collections skipped
+     */
+    public List<String> checkServices(HarmonyJobClient client) throws IOException, InterruptedException {
+        Set<String> collections = new LinkedHashSet<>();
+        synchronized (this) {
+            for (Task task : tasks) {
+                if (task.state() == State.PENDING) {
+                    collections.add(task.collection());
+                }
+            }
+        }
+        List<String> unavailable = new ArrayList<>();
+        for (String collection : collections) {
+            if (Boolean.FALSE.equals(client.offersMatchup(collection))) {
+                unavailable.add(collection);
+            }
+        }
+        if (!unavailable.isEmpty()) {
+            synchronized (this) {
+                for (int i = 0; i < tasks.size(); i++) {
+                    Task task = tasks.get(i);
+                    if (task.state() == State.PENDING && unavailable.contains(task.collection())) {
+                        tasks.set(i, task.with(State.SKIPPED, null, null, NO_SERVICE, List.of()));
+                    }
+                }
+            }
+            save();
+        }
+        return unavailable;
     }
 
     /** Puts failed tasks back to pending, so the next {@link #execute} tries them again. */

@@ -390,4 +390,29 @@ class HarmonyJobClientTest {
             throw new IllegalStateException(e);
         }
     }
+
+    /** Trimmed from Harmony's capabilities: UAT MODISA_L2_OC_NRT (matchup) and production VIIRSN_L2_OC (none). */
+    static final String CAPABILITIES_WITH_MATCHUP = "{\"conceptId\":\"C1272940552-OB_CLOUD\","
+            + "\"outputFormats\":[\"application/netcdf\",\"text/csv\"],\"services\":[{\"name\":"
+            + "\"satellite-in-situ-matchup\",\"capabilities\":{\"output_formats\":[\"text/csv\"]}}]}";
+    static final String CAPABILITIES_WITHOUT_MATCHUP = "{\"conceptId\":\"C3388381264-OB_CLOUD\","
+            + "\"outputFormats\":[\"application/netcdf\"],\"services\":[{\"name\":\"podaac/l2-subsetter\"}]}";
+
+    @Test
+    void harmonysCapabilitiesSayWhetherItOffersTheMatchup() throws Exception {
+        FakeHarmony harmony = new FakeHarmony();
+        harmony.queue("/capabilities", call -> reply(200, CAPABILITIES_WITH_MATCHUP));
+        harmony.queue("/capabilities", call -> reply(200, CAPABILITIES_WITHOUT_MATCHUP));
+        harmony.queue("/capabilities", call -> reply(404, "{\"code\":\"harmony.NotFoundError\","
+                + "\"description\":\"Error: C1-X must be a CMR collection identifier\"}"));
+        harmony.queue("/capabilities", call -> reply(200, "<html>maintenance</html>"));
+        HarmonyJobClient client = harmony.client();
+
+        assertEquals(Boolean.TRUE, client.offersMatchup("C1272940552-OB_CLOUD"));
+        assertEquals(Boolean.FALSE, client.offersMatchup("C3388381264-OB_CLOUD"));
+        assertNull(client.offersMatchup("C1-X"), "a collection Harmony doesn't know: left to the run");
+        assertNull(client.offersMatchup("C2-X"), "an unreadable answer: left to the run");
+        FakeHarmony.Call first = harmony.calls("GET", "/capabilities").get(0);
+        assertEquals("version=2&collectionId=C1272940552-OB_CLOUD", first.uri().getRawQuery());
+    }
 }

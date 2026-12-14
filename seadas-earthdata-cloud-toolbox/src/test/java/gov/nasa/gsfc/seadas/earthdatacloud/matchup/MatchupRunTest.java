@@ -292,4 +292,33 @@ class MatchupRunTest {
         assertTrue(out.get(end + 2).endsWith(",0.410,AQUA_MODIS.20240520T191501.L2.OC.nc,60.0,0.05,0.384000,"
                 + "0.012000,yes"), out.get(end + 2));
     }
+
+    @Test
+    void aProductHarmonyHasNoMatchupForIsSkippedNotSent(@TempDir Path dir) throws Exception {
+        Path record = dir.resolve("r.json");
+        MatchupRun run = MatchupRun.create(cruise(dir), settings(MODISA, OTHER), record);
+        FakeHarmony harmony = new FakeHarmony();
+        java.util.function.Function<FakeHarmony.Call, HttpTransport.Response> capabilities = call ->
+                FakeHarmony.reply(200, call.uri().getRawQuery().contains(OTHER)
+                        ? HarmonyJobClientTest.CAPABILITIES_WITHOUT_MATCHUP
+                        : HarmonyJobClientTest.CAPABILITIES_WITH_MATCHUP);
+        harmony.queue("/capabilities", capabilities);
+        harmony.queue("/capabilities", capabilities);
+
+        assertEquals(List.of(OTHER), run.checkServices(harmony.client()));
+        assertEquals(2, harmony.calls("GET", "/capabilities").size(), "one question per collection");
+        List<MatchupRun.Task> saved = MatchupRun.load(record).tasks();
+        assertTrue(saved.stream().filter(t -> t.collection().equals(OTHER))
+                .allMatch(t -> t.state() == MatchupRun.State.SKIPPED), "every OTHER task is skipped");
+        assertTrue(saved.stream().filter(t -> t.collection().equals(OTHER) && t.row() == 0)
+                .allMatch(t -> MatchupRun.NO_SERVICE.equals(t.message())));
+        assertTrue(saved.stream().filter(t -> t.collection().equals(MODISA))
+                .noneMatch(t -> MatchupRun.NO_SERVICE.equals(t.message())), "MODISA is untouched");
+
+        run.execute(harmony.client(), () -> false, new MatchupRun.Listener() {
+        });
+        assertEquals(0, harmony.calls("GET", "/" + OTHER).size());
+        assertTrue(harmony.calls("GET", "/" + MODISA).size() > 0);
+        assertEquals(List.of(), run.checkServices(harmony.client()), "only pending tasks' collections are asked");
+    }
 }
