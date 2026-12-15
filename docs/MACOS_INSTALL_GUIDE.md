@@ -53,7 +53,7 @@ To keep several versions, move or rename SeaDAS.app after installing, for exampl
 
 SeaDAS opens and displays data without OCSSW. To process data (for example with l2gen), install OCSSW from within SeaDAS: choose **SeaDAS-Toolbox > Install/Update SeaDAS Processors**, pick the missions you need, and click **Run**.
 
-The current OCSSW (V2026.7) runs on macOS 11 and later. An older OCSSW you installed may need a newer macOS: for example, V2026.5 was built for macOS 26 Tahoe. If your macOS is older than an installed OCSSW was built for, SeaDAS warns you once before running a processor, and you can choose **Continue Anyway**. If the processors fail, install the current OCSSW, update macOS, or run OCSSW in Docker: install Docker Desktop, then choose **SeaDAS-Toolbox > SeaDAS Processor Location** and select Docker. OCSSW in Docker runs more slowly on a Mac.
+The OCSSW for SeaDAS 12.1.0 (V2026.5) was built for macOS 26 Tahoe, so the processors need macOS 26 or later. If your macOS is older than an installed OCSSW was built for, SeaDAS warns you once before running a processor, and you can choose **Continue Anyway**. If the processors fail, update macOS or run OCSSW in Docker: install Docker Desktop, then choose **SeaDAS-Toolbox > SeaDAS Processor Location** and select Docker. OCSSW in Docker runs more slowly on a Mac.
 
 OCSSW needs Python 3 with the `requests` library. A new Mac doesn't have them, so the first time you choose Install/Update SeaDAS Processors, SeaDAS checks and offers to install what's missing:
 
